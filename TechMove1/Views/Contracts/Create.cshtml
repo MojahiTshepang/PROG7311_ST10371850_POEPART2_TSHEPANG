@@ -1,0 +1,136 @@
+﻿@model TechMove1.Models.Contract
+@{
+    ViewData["Title"] = "Create Contract";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="fas fa-file-contract"></i> Create New Contract</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ClientId" class="form-label">Client *</label>
+                        <select asp-for="ClientId" class="form-select">
+                            <option value="">-- Select Client --</option>
+                            @if (ViewBag.Clients != null)
+                            {
+                                foreach (var client in ViewBag.Clients)
+                                {
+                                    <option value="@client.ClientId">@client.Name</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="ClientId" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="StartDate" class="form-label">Start Date *</label>
+                                <input asp-for="StartDate" type="date" class="form-control" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="EndDate" class="form-label">End Date *</label>
+                                <input asp-for="EndDate" type="date" class="form-control" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Status" class="form-label">Status *</label>
+                                <select asp-for="Status" class="form-select">
+                                    @if (ViewBag.Statuses != null)
+                                    {
+                                        foreach (var status in ViewBag.Statuses)
+                                        {
+                                            <option value="@status.Value">@status.Name</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="Status" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="ServiceLevel" class="form-label">Service Level *</label>
+                                <select asp-for="ServiceLevel" class="form-select">
+                                    @if (ViewBag.ServiceLevels != null)
+                                    {
+                                        foreach (var level in ViewBag.ServiceLevels)
+                                        {
+                                            <option value="@level.Value">@level.Name</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="ServiceLevel" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="BaseRate" class="form-label">Base Rate (USD) *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="BaseRate" type="number" step="0.01" class="form-control" />
+                        </div>
+                        <span asp-validation-for="BaseRate" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TermsAndConditions" class="form-label">Terms & Conditions</label>
+                        <textarea asp-for="TermsAndConditions" class="form-control" rows="3" placeholder="Enter contract terms and conditions..."></textarea>
+                        <span asp-validation-for="TermsAndConditions" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Signed Agreement (PDF) *</label>
+                        <input type="file" name="SignedAgreement" class="form-control" accept=".pdf" />
+                        <small class="text-muted">Only PDF files up to 10MB are allowed</small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Note:</strong> Contract number will be generated automatically.
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Create Contract
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Validate end date is after start date
+        $(document).ready(function() {
+            $('#StartDate, #EndDate').on('change', function() {
+                var startDate = new Date($('#StartDate').val());
+                var endDate = new Date($('#EndDate').val());
+
+                if (startDate && endDate && endDate <= startDate) {
+                    alert('End date must be after start date');
+                    $('#EndDate').val('');
+                }
+            });
+        });
+    </script>
+}

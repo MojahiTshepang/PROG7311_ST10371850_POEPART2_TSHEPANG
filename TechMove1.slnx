@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TechMove1.Tests/TechMove1.Tests.csproj" Id="d1c4461c-780c-490c-b89a-1a048e5a22fc" />
+  <Project Path="TechMove1/TechMove1.csproj" />
+</Solution>

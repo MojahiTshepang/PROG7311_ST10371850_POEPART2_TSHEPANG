@@ -1,0 +1,80 @@
+﻿@model TechMove1.Models.ServiceRequest
+@{
+    ViewData["Title"] = "Service Request Details";
+}
+
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h4><i class="fas fa-clipboard-list"></i> Service Request Details - @Model.RequestNumber</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">Request Number</dt>
+                    <dd class="col-sm-8">@Model.RequestNumber</dd>
+
+                    <dt class="col-sm-4">Contract</dt>
+                    <dd class="col-sm-8">@Model.Contract?.ContractNumber</dd>
+
+                    <dt class="col-sm-4">Client</dt>
+                    <dd class="col-sm-8">@Model.Contract?.Client?.Name</dd>
+
+                    <dt class="col-sm-4">Description</dt>
+                    <dd class="col-sm-8">@Model.Description</dd>
+
+                    <dt class="col-sm-4">Amount (USD)</dt>
+                    <dd class="col-sm-8">$@Model.AmountUSD.ToString("N2")</dd>
+
+                    <dt class="col-sm-4">Amount (ZAR)</dt>
+                    <dd class="col-sm-8">R @Model.AmountZAR.ToString("N2")</dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">Exchange Rate</dt>
+                    <dd class="col-sm-8">1 USD = R @Model.ExchangeRateUsed.ToString("N4")</dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-@(Model.Status.ToString() == "Completed" ? "success" : Model.Status.ToString() == "Pending" ? "warning" : "info")">
+                            @Model.Status
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4">Request Date</dt>
+                    <dd class="col-sm-8">@Model.RequestDate.ToString("yyyy-MM-dd HH:mm")</dd>
+
+                    <dt class="col-sm-4">Completed Date</dt>
+                    <dd class="col-sm-8">@(Model.CompletedDate?.ToString("yyyy-MM-dd HH:mm") ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Created By</dt>
+                    <dd class="col-sm-8">@Model.CreatedBy</dd>
+
+                    <dt class="col-sm-4">Created At</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="mt-3">
+                <h5>Notes</h5>
+                <div class="border p-3 rounded bg-light">
+                    @Model.Notes
+                </div>
+            </div>
+        }
+
+        <div class="mt-3">
+            @if (Model.IsEditable())
+            {
+                <a asp-action="Edit" asp-route-id="@Model.ServiceRequestId" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+            }
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</div>

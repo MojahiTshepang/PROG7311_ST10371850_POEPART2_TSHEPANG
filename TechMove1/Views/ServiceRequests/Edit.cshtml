@@ -1,0 +1,131 @@
+﻿@model TechMove1.Models.ServiceRequest
+@{
+    ViewData["Title"] = "Edit Service Request";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h4><i class="fas fa-edit"></i> Edit Service Request - @Model.RequestNumber</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="ServiceRequestId" />
+                    <input type="hidden" asp-for="RequestNumber" />
+                    <input type="hidden" asp-for="AmountUSD" />
+                    <input type="hidden" asp-for="AmountZAR" />
+                    <input type="hidden" asp-for="ExchangeRateUsed" />
+                    <input type="hidden" asp-for="RequestDate" />
+                    <input type="hidden" asp-for="CreatedAt" />
+                    <input type="hidden" asp-for="CreatedBy" />
+
+                    <div class="mb-3">
+                        <label asp-for="ContractId" class="form-label">Contract *</label>
+                        <select asp-for="ContractId" class="form-select">
+                            <option value="">-- Select Contract --</option>
+                            @if (ViewBag.Contracts != null)
+                            {
+                                foreach (var contract in ViewBag.Contracts)
+                                {
+                                    if (contract.ContractId == Model.ContractId)
+                                    {
+                                        <option value="@contract.ContractId" selected>@contract.ContractNumber - @contract.Client?.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@contract.ContractId">@contract.ContractNumber - @contract.Client?.Name</option>
+                                    }
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="ContractId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">Service Description *</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Amount (USD)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="text" class="form-control" value="@Model.AmountUSD.ToString("N2")" readonly disabled />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Amount (ZAR)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">R</span>
+                                    <input type="text" class="form-control" value="@Model.AmountZAR.ToString("N2")" readonly disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label">Status *</label>
+                        <select asp-for="Status" class="form-select">
+                            @if (ViewBag.Statuses != null)
+                            {
+                                foreach (var status in ViewBag.Statuses)
+                                {
+                                    if (status.Value.ToString() == Model.Status.ToString())
+                                    {
+                                        <option value="@status.Value" selected>@status.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@status.Value">@status.Name</option>
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                <option value="0">Pending</option>
+                                <option value="1">Approved</option>
+                                <option value="2">In Progress</option>
+                                <option value="3">Completed</option>
+                                <option value="4">Rejected</option>
+                                <option value="5">Cancelled</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Additional Notes</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Note:</strong> Exchange rate at creation was 1 USD = R @Model.ExchangeRateUsed.ToString("N4")
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

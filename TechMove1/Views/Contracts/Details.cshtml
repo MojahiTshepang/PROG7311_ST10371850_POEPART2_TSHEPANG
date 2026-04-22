@@ -1,0 +1,111 @@
+﻿@model TechMove1.Models.Contract
+@{
+    ViewData["Title"] = "Contract Details";
+}
+
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h4><i class="fas fa-file-contract"></i> Contract Details - @Model.ContractNumber</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">Contract Number</dt>
+                    <dd class="col-sm-8">@Model.ContractNumber</dd>
+
+                    <dt class="col-sm-4">Client</dt>
+                    <dd class="col-sm-8">@Model.Client?.Name</dd>
+
+                    <dt class="col-sm-4">Service Level</dt>
+                    <dd class="col-sm-8">@Model.ServiceLevel</dd>
+
+                    <dt class="col-sm-4">Base Rate</dt>
+                    <dd class="col-sm-8">$@Model.BaseRate.ToString("N2")</dd>
+
+                    <dt class="col-sm-4">Start Date</dt>
+                    <dd class="col-sm-8">@Model.StartDate.ToString("yyyy-MM-dd")</dd>
+
+                    <dt class="col-sm-4">End Date</dt>
+                    <dd class="col-sm-8">@Model.EndDate.ToString("yyyy-MM-dd")</dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="status-@Model.Status.ToString().ToLower()">
+                            @Model.Status
+                        </span>
+                    </dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">Created At</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+
+                    <dt class="col-sm-4">Last Updated</dt>
+                    <dd class="col-sm-8">@(Model.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Signed Agreement</dt>
+                    <dd class="col-sm-8">
+                        @if (!string.IsNullOrEmpty(Model.SignedAgreementPath))
+                        {
+                            <a asp-action="DownloadAgreement" asp-route-id="@Model.ContractId" class="btn btn-sm btn-success">
+                                <i class="fas fa-download"></i> Download PDF
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">No file uploaded</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <h5>Terms & Conditions</h5>
+            <div class="border p-3 rounded bg-light">
+                @Html.Raw(Model.TermsAndConditions?.Replace("\n", "<br />") ?? "No terms specified")
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h5>Service Requests</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Request #</th>
+                            <th>Description</th>
+                            <th>Amount USD</th>
+                            <th>Amount ZAR</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var request in Model.ServiceRequests ?? new List<TechMove1.Models.ServiceRequest>())
+                        {
+                            <tr>
+                                <td>@request.RequestNumber</td>
+                                <td>@request.Description</td>
+                                <td>$@request.AmountUSD.ToString("N2")</td>
+                                <td>R@request.AmountZAR.ToString("N2")</td>
+                                <td>@request.Status</td>
+                                <td>@request.RequestDate.ToString("yyyy-MM-dd")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a asp-action="Edit" asp-route-id="@Model.ContractId" class="btn btn-warning">Edit</a>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            <a asp-controller="ServiceRequests" asp-action="Create" asp-route-contractId="@Model.ContractId" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Service Request
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,135 @@
+﻿@model TechMove1.Models.ServiceRequest
+@{
+    ViewData["Title"] = "Create Service Request";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="fas fa-plus-circle"></i> Create Service Request</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post" id="serviceRequestForm">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ContractId" class="form-label">Contract *</label>
+                        <select asp-for="ContractId" class="form-select" id="ContractId">
+                            <option value="">-- Select Contract --</option>
+                            @if (ViewBag.Contracts != null)
+                            {
+                                foreach (var contract in ViewBag.Contracts)
+                                {
+                                    <option value="@contract.ContractId">@contract.ContractNumber - @contract.Client.Name</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="ContractId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">Service Description *</label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe the service required..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Amount (USD) *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" id="amountUSD" name="amountUSD" class="form-control" step="0.01" required value="0" />
+                                </div>
+                                <small class="text-muted">Enter the amount in US Dollars</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Amount (ZAR)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">R</span>
+                                    <input type="text" id="amountZAR" class="form-control" readonly style="background-color: #e9ecef;" value="0.00" />
+                                </div>
+                                <small class="text-muted">Auto-converted using live exchange rate</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Current Exchange Rate:
+                        <strong>1 USD = R<span id="exchangeRate">@ViewBag.CurrentRate</span></strong>
+                        <button type="button" id="refreshRate" class="btn btn-sm btn-outline-primary ms-2">
+                            <i class="fas fa-sync-alt"></i> Refresh Rate
+                        </button>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Additional Notes</label>
+                        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-save"></i> Create Service Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        $(document).ready(function() {
+            var currentRate = parseFloat($('#exchangeRate').text()) || 19.50;
+
+            // Real-time currency conversion as user types
+            $('#amountUSD').on('input keyup change', function() {
+                var usd = parseFloat($(this).val()) || 0;
+                var zar = usd * currentRate;
+                $('#amountZAR').val(zar.toFixed(2));
+            });
+
+            // Trigger initial conversion
+            $('#amountUSD').trigger('input');
+
+            // Refresh exchange rate
+            $('#refreshRate').click(function() {
+                var $btn = $(this);
+                $btn.prop('disabled', true);
+                $btn.html('<i class="fas fa-spinner fa-spin"></i> Updating...');
+
+                $.ajax({
+                    url: '@Url.Action("GetExchangeRate", "ServiceRequests")',
+                    type: 'GET',
+                    success: function(data) {
+                        if (data.success) {
+                            currentRate = data.rate;
+                            $('#exchangeRate').text(currentRate.toFixed(4));
+                            $('#amountUSD').trigger('input');
+                            alert('Exchange rate updated successfully!');
+                        } else {
+                            alert('Failed to update exchange rate');
+                        }
+                    },
+                    error: function() {
+                        alert('Error connecting to exchange rate service');
+                    },
+                    complete: function() {
+                        $btn.prop('disabled', false);
+                        $btn.html('<i class="fas fa-sync-alt"></i> Refresh Rate');
+                    }
+                });
+            });
+        });
+    </script>
+}

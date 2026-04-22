@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome to Mojahis TechMove </h1>
+  
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Clients</h5>
+                <p class="card-text display-4">@ViewBag.ClientCount</p>
+                <a asp-controller="Clients" asp-action="Index" class="btn btn-light">Manage Clients</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Active Contracts</h5>
+                <p class="card-text display-4">@ViewBag.ActiveContractCount</p>
+                <a asp-controller="Contracts" asp-action="Index" class="btn btn-light">Manage Contracts</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Service Requests</h5>
+                <p class="card-text display-4">@ViewBag.ServiceRequestCount</p>
+                <a asp-controller="ServiceRequests" asp-action="Index" class="btn btn-light">View Requests</a>
+            </div>
+        </div>
+    </div>
+</div>
